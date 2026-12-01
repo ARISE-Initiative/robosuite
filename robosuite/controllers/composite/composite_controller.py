@@ -573,6 +573,10 @@ class WholeBodyIK(WholeBody):
             "mocap_bodies": mocap_bodies,
             "nullspace_gains": Kn,
         }
+        ik_input_type = self.composite_controller_specific_config.get("ik_input_type", "absolute")
+        input_action_repr = self.composite_controller_specific_config.get("ik_input_action_repr")
+        if input_action_repr is None:
+            input_action_repr = "relative" if ik_input_type == "delta" else ik_input_type
         self.joint_action_policy = IKSolver(
             model=self.sim.model._model,
             data=self.sim.data._data,
@@ -583,6 +587,7 @@ class WholeBodyIK(WholeBody):
             max_dq_torso=self.composite_controller_specific_config.get("ik_max_dq_torso", 0.2),
             input_rotation_repr=self.composite_controller_specific_config.get("ik_input_rotation_repr", "axis_angle"),
             input_ref_frame=self.composite_controller_specific_config.get("ik_input_ref_frame", "world"),
-            input_type=self.composite_controller_specific_config.get("ik_input_type", "axis_angle"),
+            input_action_repr=input_action_repr,
+            input_type=ik_input_type,
             debug=self.composite_controller_specific_config.get("verbose", False),
         )
