@@ -105,6 +105,11 @@ EGL_ATTRIBUTES = (
 )
 
 
+def _egl_context_id(context):
+    """Returns a comparable identifier for an EGL context handle."""
+    return getattr(context, "address", getattr(context, "value", context))
+
+
 class EGLGLContext:
     """An EGL context for headless accelerated OpenGL rendering on GPU devices."""
 
@@ -145,10 +150,16 @@ class EGLGLContext:
         """Frees resources associated with this context."""
         if self._context:
             current_context = EGL.eglGetCurrentContext()
-            if current_context and self._context.address == current_context.address:
+            is_current = (
+                bool(current_context)
+                and _egl_context_id(current_context) != _egl_context_id(EGL.EGL_NO_CONTEXT)
+                and _egl_context_id(self._context) == _egl_context_id(current_context)
+            )
+            if is_current:
                 EGL.eglMakeCurrent(EGL_DISPLAY, EGL.EGL_NO_SURFACE, EGL.EGL_NO_SURFACE, EGL.EGL_NO_CONTEXT)
             EGL.eglDestroyContext(EGL_DISPLAY, self._context)
-            EGL.eglReleaseThread()
+            if is_current:
+                EGL.eglReleaseThread()
         self._context = None
 
     def __del__(self):
