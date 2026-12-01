@@ -402,7 +402,7 @@ class InverseKinematicsController(JointPositionController):
         positions = self.get_control(**requested_control, update_targets=True)
 
         # Set the goal positions for the underlying position controller
-        super().set_goal(positions)
+        super().set_goal(positions, set_qpos=positions)
 
     def run_controller(self):
         """
@@ -451,7 +451,7 @@ class InverseKinematicsController(JointPositionController):
         # Only update the position goals if we're interpolating
         if update_position_goal:
             velocities = self.get_control(dpos=(desired_pos - self.ref_pos), rotation=rotation)
-            super().set_goal(velocities)
+            super().set_goal(velocities, set_qpos=velocities)
 
         return super().run_controller()
 
