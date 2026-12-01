@@ -4,6 +4,7 @@ Useful classes for supporting DeepMind MuJoCo binding.
 
 import gc
 import os
+import sys
 from tempfile import TemporaryDirectory
 
 # DIRTY HACK copied from mujoco-py - a global lock on rendering
@@ -167,6 +168,7 @@ class MjRenderContext:
             self.scn.flags[mujoco.mjtRndFlag.mjRND_IDCOLOR] = 0
 
     def read_pixels(self, width, height, depth=False, segmentation=False):
+        self.gl_ctx.make_current()
         viewport = mujoco.MjrRect(0, 0, width, height)
         rgb_img = np.empty((height, width, 3), dtype=np.uint8)
         depth_img = np.empty((height, width), dtype=np.float32) if depth else None
@@ -198,19 +200,59 @@ class MjRenderContext:
         mujoco.mjr_uploadTexture(self.model._model, self.con, tex_id)
 
     def __del__(self):
-        # free mujoco rendering context and GL rendering context
-        self.con.free()
-        try:
-            self.gl_ctx.free()
-        except Exception:
-            # avoid getting OpenGL.error.GLError
-            pass
-        del self.con
-        del self.gl_ctx
-        del self.scn
-        del self.cam
-        del self.vopt
-        del self.pert
+        # Free mujoco rendering context under its own GL context, then restore any previously active EGL context.
+        gl_ctx = getattr(self, "gl_ctx", None)
+        con = getattr(self, "con", None)
+
+        prev_egl_context = None
+        own_egl_context = None
+        egl_mod = None
+        if gl_ctx is not None and type(gl_ctx).__name__ == "EGLGLContext":
+            egl_mod = sys.modules.get("robosuite.renderers.context.egl_context")
+            if egl_mod is not None:
+                try:
+                    prev_egl_context = egl_mod.EGL.eglGetCurrentContext()
+                    own_egl_context = getattr(gl_ctx, "_context", None)
+                except Exception:
+                    egl_mod = None
+
+        if gl_ctx is not None:
+            try:
+                gl_ctx.make_current()
+            except Exception:
+                pass
+
+        if con is not None:
+            try:
+                con.free()
+            except Exception:
+                pass
+
+        if gl_ctx is not None:
+            try:
+                gl_ctx.free()
+            except Exception:
+                # avoid getting OpenGL.error.GLError
+                pass
+
+        if egl_mod is not None and prev_egl_context:
+            ctx_id = egl_mod._egl_context_id
+            if ctx_id(prev_egl_context) != ctx_id(egl_mod.EGL.EGL_NO_CONTEXT) and (
+                own_egl_context is None or ctx_id(prev_egl_context) != ctx_id(own_egl_context)
+            ):
+                try:
+                    egl_mod.EGL.eglMakeCurrent(
+                        egl_mod.EGL_DISPLAY,
+                        egl_mod.EGL.EGL_NO_SURFACE,
+                        egl_mod.EGL.EGL_NO_SURFACE,
+                        prev_egl_context,
+                    )
+                except Exception:
+                    pass
+
+        for attr in ("con", "gl_ctx", "scn", "cam", "vopt", "pert"):
+            if hasattr(self, attr):
+                delattr(self, attr)
 
 
 class MjRenderContextOffscreen(MjRenderContext):
