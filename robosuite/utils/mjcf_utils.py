@@ -88,6 +88,7 @@ MUJOCO_NAMED_ATTRIBUTES = {
     "target",
     "prefix",
     "site",
+    "instance",
 }
 
 IMAGE_CONVENTION_MAPPING = {
@@ -684,7 +685,7 @@ def _element_filter(element, parent):
         return "bodies"
     elif element.tag == "site":
         return "sites"
-    elif element.tag in SENSOR_TYPES:
+    elif element.tag in SENSOR_TYPES or (element.tag == "plugin" and parent is not None and parent.tag == "sensor"):
         return "sensors"
     elif element.tag == "geom":
         # Only get collision and visual geoms (group 0 / None, or 1, respectively)

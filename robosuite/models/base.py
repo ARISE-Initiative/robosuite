@@ -40,6 +40,7 @@ class MujocoXML(object):
         self.tendon = self.create_default_element("tendon")
         self.equality = self.create_default_element("equality")
         self.contact = self.create_default_element("contact")
+        self.extension = self.create_default_element("extension")
 
         # Parse any default classes and replace them inline
         default = self.create_default_element("default")
@@ -121,6 +122,7 @@ class MujocoXML(object):
                 self.equality.append(one_equality)
             for one_contact in other.contact:
                 self.contact.append(one_contact)
+            self.merge_extensions(other)
 
     def get_model(self, mode="mujoco"):
         """
@@ -185,6 +187,41 @@ class MujocoXML(object):
                 is None
             ):
                 self.asset.append(asset)
+
+    def merge_extensions(self, other):
+        """
+        Merges @other's extension plugins and instances into this model.
+
+        Args:
+            other (MujocoXML): other xml file whose extensions will be merged into this one
+        """
+        for plugin in other.extension:
+            if plugin.tag != "plugin":
+                self.extension.append(plugin)
+                continue
+            existing = find_elements(
+                root=self.extension,
+                tags="plugin",
+                attribs={"plugin": plugin.get("plugin")},
+                return_first=True,
+            )
+            if existing is None:
+                self.extension.append(plugin)
+                continue
+            for child in plugin:
+                if child.tag == "instance":
+                    if (
+                        find_elements(
+                            root=existing,
+                            tags="instance",
+                            attribs={"name": child.get("name")},
+                            return_first=True,
+                        )
+                        is None
+                    ):
+                        existing.append(child)
+                else:
+                    existing.append(child)
 
     def get_element_names(self, root, element_type):
         """

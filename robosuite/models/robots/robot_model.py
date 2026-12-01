@@ -228,6 +228,7 @@ class RobotModel(MujocoXMLModel, metaclass=RobotModelMeta):
             self.equality.append(one_equality)
         for one_contact in mobile_base.contact:
             self.contact.append(one_contact)
+        self.merge_extensions(mobile_base)
 
         self.base = mobile_base
 
@@ -288,6 +289,7 @@ class RobotModel(MujocoXMLModel, metaclass=RobotModelMeta):
             self.equality.append(one_equality)
         for one_contact in leg_base.contact:
             self.contact.append(one_contact)
+        self.merge_extensions(leg_base)
 
         self.base = leg_base
 
