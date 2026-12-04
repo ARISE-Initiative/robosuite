@@ -1361,8 +1361,8 @@ class TextureModder(BaseModder):
         """
         re = np.r_[((w + 1) // 2) * [0, 1]]
         ro = np.r_[((w + 1) // 2) * [1, 0]]
-        cbd1 = np.expand_dims(np.row_stack(((h + 1) // 2) * [re, ro]), -1)[:h, :w]
-        cbd2 = np.expand_dims(np.row_stack(((h + 1) // 2) * [ro, re]), -1)[:h, :w]
+        cbd1 = np.expand_dims(np.vstack(((h + 1) // 2) * [re, ro]), -1)[:h, :w]
+        cbd2 = np.expand_dims(np.vstack(((h + 1) // 2) * [ro, re]), -1)[:h, :w]
         return cbd1, cbd2
 
 
