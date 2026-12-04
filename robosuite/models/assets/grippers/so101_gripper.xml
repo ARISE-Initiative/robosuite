@@ -1,0 +1,64 @@
+<mujoco model="so101_gripper">
+  <!--
+    Jaw assembly of the SO-101 follower arm: jaw servo, fixed jaw and moving jaw.
+
+    Geometry, inertias, the jaw joint and its servo actuator are taken from Simulation/SO101/so101_new_calib.xml in
+    https://github.com/TheRobotStudio/SO-ARM100 (commit 141aea7bcac2744d92998e30268c413202a56f96), licensed under
+    the Apache License 2.0 (see robots/so101/LICENSE). The STL meshes are unmodified copies; the jaw servo mesh is
+    shared with the SO101 robot model. Changes for robosuite:
+      - the fixed jaw collides through boxes instead of the convex hull of its mesh (the hull would fill part of
+        the space between the jaws);
+      - an eef body with the standard robosuite sites is added.
+  -->
+  <compiler angle="radian"/>
+
+  <asset>
+    <mesh name="sts3215_03a_v1" file="../robots/so101/meshes/sts3215_03a_v1.stl"/>
+    <mesh name="wrist_roll_follower_so101_v1" file="meshes/so101_gripper/wrist_roll_follower_so101_v1.stl"/>
+    <mesh name="moving_jaw_so101_v1" file="meshes/so101_gripper/moving_jaw_so101_v1.stl"/>
+    <material name="printed_part" rgba="1 0.82 0.12 1"/>
+    <material name="servo" rgba="0.1 0.1 0.1 1"/>
+  </asset>
+
+  <actuator>
+    <!-- STS3215 position servo, as in the source model. -->
+    <position name="gripper" joint="gripper" ctrllimited="true" ctrlrange="-0.17453 1.74533" kp="998.22" kv="2.731" forcelimited="true" forcerange="-3.35 3.35"/>
+  </actuator>
+
+  <worldbody>
+    <body name="so101_gripper" pos="0 0 0">
+      <site name="ft_frame" pos="0 0 0" size="0.01 0.01 0.01" rgba="1 0 0 1" type="sphere" group="1"/>
+      <!-- Frame of the wrist roll link in the source model (its z-axis points away from the jaws). -->
+      <body name="jaw_base" pos="0 0 0" quat="0 1 0 0">
+        <inertial pos="0.000213627 0.000245138 -0.025187" mass="0.087" fullinertia="2.75087e-05 4.33657e-05 3.45059e-05 -3.35241e-07 -5.7352e-06 -5.17847e-08"/>
+        <geom name="jaw_servo_visual" type="mesh" mesh="sts3215_03a_v1" material="servo" pos="0.0077 0.0001 -0.0234" quat="0.707107 -0.707107 0 0" contype="0" conaffinity="0" group="1"/>
+        <geom name="jaw_servo_collision" type="mesh" mesh="sts3215_03a_v1" pos="0.0077 0.0001 -0.0234" quat="0.707107 -0.707107 0 0" group="0"/>
+        <geom name="fixed_jaw_visual" type="mesh" mesh="wrist_roll_follower_so101_v1" material="printed_part" pos="0 -0.000218214 0.000949706" quat="0 1 0 0" contype="0" conaffinity="0" group="1"/>
+        <geom name="fixed_jaw_housing_collision" type="box" pos="-0.0165 0 -0.0185" size="0.0185 0.024 0.0195" group="0"/>
+        <geom name="fixed_jaw_collision" type="box" pos="-0.0198 0 -0.0565" size="0.0082 0.009 0.0185" group="0"/>
+        <geom name="fixed_jaw_tip_collision" type="box" pos="-0.01295 0 -0.0895" size="0.00505 0.007 0.0145" group="0"/>
+        <body name="moving_jaw" pos="0.0202 0.0188 -0.0234" quat="0.707107 0.707107 0 0">
+          <inertial pos="-0.00157495 -0.0300244 0.0192755" mass="0.012" fullinertia="6.61427e-06 1.89032e-06 5.28738e-06 -3.19807e-07 -5.90717e-09 -1.09945e-07"/>
+          <joint name="gripper" type="hinge" axis="0 0 1" limited="true" range="-0.17453 1.74533" damping="0.6" frictionloss="0.052" armature="0.028"/>
+          <geom name="moving_jaw_visual" type="mesh" mesh="moving_jaw_so101_v1" material="printed_part" pos="0 0 0.0189" contype="0" conaffinity="0" group="1"/>
+          <geom name="moving_jaw_collision" type="mesh" mesh="moving_jaw_so101_v1" pos="0 0 0.0189" group="0"/>
+        </body>
+      </body>
+      <!-- Between the jaw tips, 3.3 cm from the fixed jaw: objects up to about 5 cm wide clear the fixed jaw when
+           the grip site is placed on their center, and the moving jaw then pushes them against the fixed jaw. -->
+      <body name="eef" pos="0.025 0 0.098" quat="1 0 0 0">
+        <site name="grip_site" pos="0 0 0" size="0.01 0.01 0.01" rgba="1 0 0 0.5" type="sphere" group="1"/>
+        <site name="ee_x" pos="0.1 0 0" size="0.005 .1" quat="0.707105 0 0.707108 0" rgba="1 0 0 0" type="cylinder" group="1"/>
+        <site name="ee_y" pos="0 0.1 0" size="0.005 .1" quat="0.707105 0.707108 0 0" rgba="0 1 0 0" type="cylinder" group="1"/>
+        <site name="ee_z" pos="0 0 0.1" size="0.005 .1" quat="1 0 0 0" rgba="0 0 1 0" type="cylinder" group="1"/>
+        <!-- This site was added for visualization. -->
+        <site name="grip_site_cylinder" pos="0 0 0" size="0.005 10" rgba="0 1 0 0.3" type="cylinder" group="1"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <sensor>
+    <force name="force_ee" site="ft_frame"/>
+    <torque name="torque_ee" site="ft_frame"/>
+  </sensor>
+</mujoco>

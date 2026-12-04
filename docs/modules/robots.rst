@@ -115,6 +115,12 @@ Manipulators
      - - **DoF:** 20
        - **Default Gripper:** Robotiq85Gripper
        - **Default Base:** NullMobileBase
+   * - **SO101**
+     -
+     - - **DoF:** 5
+       - **Default Gripper:** SO101Gripper
+       - **Default Base:** NullMount (stands on the table top)
+       - **Model source:** `SO-ARM100 <https://github.com/TheRobotStudio/SO-ARM100>`_ (Apache-2.0)
 
 Grippers
 --------
@@ -165,6 +171,9 @@ Grippers
      - .. image:: ../images/models/robotiq_three_gripper.png
           :width: 90%
           :align: center
+     - - **DoF:** 1
+   * - **SO101 Gripper**
+     -
      - - **DoF:** 1
    * - **Wiping Gripper**
      - .. image:: ../images/models/wiping_gripper.png

@@ -18,7 +18,7 @@ from robosuite.utils.log_utils import ROBOSUITE_DEFAULT_LOGGER
 
 ROBOSUITE_DEFAULT_LOGGER.setLevel(logging.ERROR)
 
-TEST_ROBOTS = ["Baxter", "IIWA", "Jaco", "Kinova3", "Panda", "Sawyer", "UR5e", "Tiago", "SpotArm", "GR1"]
+TEST_ROBOTS = ["Baxter", "IIWA", "Jaco", "Kinova3", "Panda", "Sawyer", "UR5e", "Tiago", "SpotArm", "GR1", "SO101"]
 TEST_BASES = [
     "RethinkMount",
     "RethinkMinimalMount",
