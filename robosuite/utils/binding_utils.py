@@ -115,6 +115,8 @@ class MjRenderContext:
         self._set_mujoco_context_and_buffers()
 
     def _set_mujoco_context_and_buffers(self):
+        # Replacing the previous render context can clear the current GL context.
+        self.gl_ctx.make_current()
         self.con = mujoco.MjrContext(self.model._model, mujoco.mjtFontScale.mjFONTSCALE_150)
         mujoco.mjr_setBuffer(mujoco.mjtFramebuffer.mjFB_OFFSCREEN, self.con)
 
@@ -167,6 +169,7 @@ class MjRenderContext:
             self.scn.flags[mujoco.mjtRndFlag.mjRND_IDCOLOR] = 0
 
     def read_pixels(self, width, height, depth=False, segmentation=False):
+        self.gl_ctx.make_current()
         viewport = mujoco.MjrRect(0, 0, width, height)
         rgb_img = np.empty((height, width, 3), dtype=np.uint8)
         depth_img = np.empty((height, width), dtype=np.float32) if depth else None
@@ -518,7 +521,8 @@ class MjModel(metaclass=_MjModelMeta):
             returns the a (start, end) tuple for pos[start:end] access.
         """
         joint_id = self.joint_name2id(name)
-        joint_type = self.jnt_type[joint_id]
+        # Normalize NumPy scalars: MuJoCo 4 enum equality is asymmetric.
+        joint_type = int(self.jnt_type[joint_id])
         joint_addr = self.jnt_qposadr[joint_id]
         if joint_type == mujoco.mjtJoint.mjJNT_FREE:
             ndim = 7
@@ -543,7 +547,8 @@ class MjModel(metaclass=_MjModelMeta):
             returns the a (start, end) tuple for vel[start:end] access.
         """
         joint_id = self.joint_name2id(name)
-        joint_type = self.jnt_type[joint_id]
+        # Normalize NumPy scalars: MuJoCo 4 enum equality is asymmetric.
+        joint_type = int(self.jnt_type[joint_id])
         joint_addr = self.jnt_dofadr[joint_id]
         if joint_type == mujoco.mjtJoint.mjJNT_FREE:
             ndim = 6
