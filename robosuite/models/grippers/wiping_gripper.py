@@ -1,6 +1,8 @@
 """
 Gripper without fingers to wipe a surface
 """
+import mujoco
+
 from robosuite.models.grippers.gripper_model import GripperModel
 from robosuite.utils.mjcf_utils import xml_path_completion
 
@@ -15,6 +17,12 @@ class WipingGripper(GripperModel):
 
     def __init__(self, idn=0):
         super().__init__(xml_path_completion("grippers/wiping_gripper.xml"), idn=idn)
+
+        if tuple(map(int, mujoco.__version__.split(".")[:2])) >= (4, 1):
+            # Per-geom solmix was removed in 4.1. Use the engine's default
+            # solver mixing while retaining pad friction and contact priority.
+            for geom in self.worldbody.iterfind(".//geom[@solmix]"):
+                del geom.attrib["solmix"]
 
     def format_action(self, action):
         return action
