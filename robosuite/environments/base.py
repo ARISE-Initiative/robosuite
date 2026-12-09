@@ -366,7 +366,7 @@ class MujocoEnv(metaclass=EnvMeta):
         # create visualization screen or renderer
         if self.has_renderer and self.viewer is None:
             if self.renderer == "mujoco":
-                self.viewer = OpenCVViewer(self.sim)
+                self.viewer = OpenCVViewer(self.sim, **(self.renderer_config or {}))
 
                 # Set the camera angle for viewing
                 if self.render_camera is not None:

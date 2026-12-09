@@ -2,13 +2,28 @@
 opencv renderer class.
 """
 import platform
+import queue
+import threading
 
 import cv2
 import numpy as np
 
 
 class OpenCVViewer:
-    def __init__(self, sim):
+    def __init__(self, sim, fast=False):
+        """
+        Args:
+            sim (MjSim): simulation to render from.
+            fast (bool): show frames from a background display thread. The frame is still rendered
+                on the calling thread (all OpenGL work stays there); the display thread only flips,
+                shows and polls the window, which takes several ms per frame and releases the GIL.
+                render() then costs about the offscreen render alone, so a real-time control loop
+                is not slowed down by the window. Key presses are still delivered to
+                keypress_callback on the calling thread, from render(). Ignored on macOS, where
+                OpenCV windows must be driven from the main thread. Do not mix fast and non-fast
+                viewers in one process: OpenCV's GTK backend stays bound to the first thread that
+                opened a window.
+        """
         # TODO: update this appropriately - need to get screen dimensions
         self.width = 1280
         self.height = 800
@@ -18,6 +33,12 @@ class OpenCVViewer:
         self._window_name = "offscreen render"
         self._has_window = False
         self.keypress_callback = None
+
+        self.fast = bool(fast) and platform.system() != "Darwin"
+        self._frames = queue.Queue(maxsize=1)  # newest frame only; render() replaces an unshown one
+        self._keys = queue.Queue()  # keys read by the display thread, delivered from render()
+        self._stop = threading.Event()
+        self._display_thread = None
 
     def set_camera(self, camera_id=None, camera_name=None, width=None, height=None):
         """
@@ -48,6 +69,15 @@ class OpenCVViewer:
             self.camera_names = list(camera_name)
 
     def render(self):
+        if self.fast:
+            # raw RGB frames; the display thread does the flip and the BGR conversion
+            im = [
+                self.sim.render(camera_name=cam_name, height=self.height, width=self.width)
+                for cam_name in self.camera_names
+            ]
+            self._render_fast(im[0] if len(im) == 1 else np.concatenate(im, axis=1))
+            return
+
         # get frame with offscreen renderer (assumes that the renderer already exists)
         im = [
             self.sim.render(camera_name=cam_name, height=self.height, width=self.width)[..., ::-1]
@@ -66,6 +96,44 @@ class OpenCVViewer:
             self.keypress_callback(key)
         self._has_window = True
 
+    def _render_fast(self, im):
+        """Hand the frame (RGB, OpenGL row order) to the display thread and deliver queued keys."""
+        if self._display_thread is None:
+            self._stop.clear()
+            self._display_thread = threading.Thread(target=self._display_loop, name="opencv-viewer", daemon=True)
+            self._display_thread.start()
+        try:
+            self._frames.put_nowait(im)
+        except queue.Full:
+            try:
+                self._frames.get_nowait()  # drop the frame the display thread has not shown yet
+            except queue.Empty:
+                pass
+            self._frames.put_nowait(im)
+        while not self._keys.empty():
+            key = self._keys.get_nowait()
+            if self.keypress_callback is not None:
+                self.keypress_callback(key)
+
+    def _display_loop(self):
+        """Owns the window: flip, show and poll it. Only ever touches finished numpy frames."""
+        while not self._stop.is_set():
+            try:
+                im = self._frames.get(timeout=0.1)
+            except queue.Empty:
+                continue
+            cv2.imshow(self._window_name, cv2.cvtColor(cv2.flip(im, 0), cv2.COLOR_RGB2BGR))
+            if not self._has_window:
+                cv2.moveWindow(self._window_name, 0, 0)
+                self._has_window = True
+            key = cv2.pollKey()
+            if key != -1:
+                self._keys.put(key)
+        if self._has_window:
+            cv2.destroyWindow(self._window_name)
+            cv2.pollKey()
+        self._has_window = False
+
     def add_keypress_callback(self, keypress_callback):
         self.keypress_callback = keypress_callback
 
@@ -73,6 +141,12 @@ class OpenCVViewer:
         """
         Helper method to close the active window.
         """
+        if self._display_thread is not None:
+            # the display thread owns the window, so it destroys it on its way out
+            self._stop.set()
+            self._display_thread.join(timeout=1.0)
+            self._display_thread = None
+            return
         if self._has_window:
             cv2.destroyWindow(self._window_name)
             cv2.waitKey(1)
