@@ -18,7 +18,7 @@ setup(
         "numpy>=1.13.3",
         "numba>=0.49.1",
         "scipy>=1.2.3",
-        "mujoco>=3.3.0",
+        "mujoco>=3.3.1,<=3.9.0",
         "qpsolvers[quadprog]>=4.3.1",
         "Pillow",
         "opencv-python",

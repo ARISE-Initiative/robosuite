@@ -92,9 +92,18 @@ build is enough. Build the controller by following GR00T-WholeBodyControl's
 .. admonition:: MuJoCo version
    :class: note
 
-   Use MuJoCo 3.8.1 or 3.9.0 (both tested). MuJoCo 3.17 removed ``MjData.qM``, which
-   **robosuite**'s controllers use, so a fresh ``pip install`` that resolves ``mujoco>=3.3.0`` to the
-   newest release breaks **robosuite** in general, not only ``SonicG1``.
+   **robosuite** requires ``mujoco>=3.3.1,<=3.9.0``, so a fresh ``pip install`` resolves to 3.9.0.
+   MuJoCo 3.11 removed ``MjData.qM``, which **robosuite**'s controllers use, so newer releases break
+   **robosuite** in general, not only ``SonicG1``. 3.9.0's PGS solver is 2–4x faster than 3.3.1's in
+   kitchens with many contacts, which keeps the 200 Hz loop in real time there. A recorded episode
+   replays bit-exact only on the MuJoCo version it was recorded with.
+
+For a live viewer that does not slow the 200 Hz loop, use ``renderer="mujoco"`` with
+``renderer_config={"fast": True}`` and call ``env.render()`` at the refresh rate you want (for
+example every 20th step). Frames are rendered on the loop's thread and shown from a background
+thread; set ``MUJOCO_GL=egl`` so the offscreen rendering does not compete with the window for the
+X display. The default ``mjviewer`` copies the whole model on every refresh, which takes several
+milliseconds in large scenes.
 
 The bridge reports SONIC as commanding only after its body command and both hand commands have
 arrived. ``gear_sonic``'s ``UnitreeSdk2Bridge`` currently starts its command subscribers before it
