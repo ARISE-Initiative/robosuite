@@ -62,4 +62,17 @@ The robosuite repository also has some utilities for using the demonstrations to
 ## Warnings
 We have verified that deterministic action playback works specifically when playing back demonstrations on the *same machine* that the demonstrations were originally collected upon. However, this means that deterministic action playback is NOT guaranteed (in fact, very unlikely) to work across platforms or even across different machines using the same OS.
 
+Deterministic playback also requires restoring each episode the way [playback_demonstrations_from_hdf5](https://github.com/ARISE-Initiative/robosuite/blob/master/robosuite/scripts/playback_demonstrations_from_hdf5.py) does (`reset_from_xml_string` with the recorded model, `sim.reset()`, then the recorded state), which recreates the controller state used during collection.
+
+`sim.set_state_from_flattened` only sets time, qpos and qvel; the robot controllers keep their goals, cached poses and nullspace references from before. To start from a saved state in an environment (with the same model) that was already reset or stepped, use:
+
+```python
+env.sim.reset()  # clears MuJoCo data that is not part of the flattened state (e.g. ctrl, solver warmstart)
+env.sim.set_state_from_flattened(state)
+env.sim.forward()
+env.reset_controllers()  # fresh controllers at the restored pose
+```
+
+`reset_controllers()` does not restore controller history (e.g. the OSC nullspace reference or the integrated gripper action), so continuing from a mid-episode state will not exactly match the original rollout. It also does not reset the episode horizon.
+
 While action playback trajectories are quite similar even if not completely identical to the original collected state trajectories, they do tend to drift over time, and should not be relied upon to accurately replicate demonstrations. Instead, we recommend directly setting states to reproduce the collected trajectories, as shown in [playback_demonstrations_from_hdf5](https://github.com/ARISE-Initiative/robosuite/blob/master/robosuite/scripts/playback_demonstrations_from_hdf5.py).

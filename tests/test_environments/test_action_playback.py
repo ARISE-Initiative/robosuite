@@ -9,6 +9,7 @@ import random
 
 import h5py
 import numpy as np
+import pytest
 
 import robosuite
 from robosuite.controllers import load_composite_controller_config
@@ -69,6 +70,69 @@ def test_playback():
 
     env.close()
     print("test passed!")
+
+
+@pytest.mark.parametrize(
+    "env_name,robots", [("Lift", "Panda"), ("Lift", "PandaOmron"), ("TwoArmLift", ["Panda", "Panda"])]
+)
+def test_playback_after_state_restore(env_name, robots):
+    """
+    After restoring a state and calling env.reset_controllers(), replaying actions must not depend on what the env
+    did before the restore.
+    """
+    env = robosuite.make(
+        env_name,
+        robots=robots,
+        controller_configs=load_composite_controller_config(controller="BASIC"),
+        has_renderer=False,
+        has_offscreen_renderer=False,
+        ignore_done=True,
+        use_camera_obs=False,
+        hard_reset=False,
+        seed=0,
+    )
+    env.reset()
+    init_state = np.array(env.sim.get_state().flatten())
+    actions = np.random.default_rng(0).uniform(low=-1.0, high=1.0, size=(50, env.action_dim))
+
+    def restore_and_play():
+        env.sim.reset()
+        env.sim.set_state_from_flattened(init_state)
+        env.sim.forward()
+        env.reset_controllers()
+        qpos = []
+        for action in actions:
+            env.step(action.copy())  # copy since the mobile base controller modifies the action in place
+            qpos.append(np.array(env.sim.data.qpos))
+        return np.array(qpos)
+
+    qpos = restore_and_play()
+
+    # restore again after a reset with different noise, and after a reset and some steps
+    for n_steps in (0, 10):
+        env.reset()
+        for action in actions[:n_steps]:
+            env.step(-action)
+        assert np.array_equal(restore_and_play(), qpos)
+    env.close()
+
+
+def test_reset_controllers_keeps_enabled_parts():
+    env = robosuite.make(
+        "Lift",
+        robots="PandaOmron",
+        controller_configs=load_composite_controller_config(controller="BASIC"),
+        has_renderer=False,
+        has_offscreen_renderer=False,
+        use_camera_obs=False,
+    )
+    env.reset()
+    robot = env.robots[0]
+    robot.enable_parts(base=False)
+    env.reset_controllers()
+    assert not robot.enabled(robot.base)
+    assert robot.enabled("right")
+    env.close()
 
 
 if __name__ == "__main__":
