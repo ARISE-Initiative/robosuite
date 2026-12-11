@@ -299,6 +299,22 @@ class Robot(object):
         self.composite_controller.update_state()
         self.composite_controller.reset()
 
+    def reset_controllers(self):
+        """
+        Creates fresh controllers at the current simulation state and clears gripper action state, as @reset does,
+        keeping the enabled parts. Call this after directly setting the simulation state (e.g.:
+        sim.set_state_from_flattened() + sim.forward()), otherwise the controllers keep goals, cached poses and
+        nullspace references from before. Controller history of a restored mid-episode state is not recovered.
+        """
+        enabled_parts = self._enabled_parts
+        self._load_controller()
+        self._enabled_parts = enabled_parts
+        for arm in self.arms:
+            if self.has_gripper[arm]:
+                self.gripper[arm].current_action = np.zeros(self.gripper[arm].dof)
+        self.composite_controller.update_state()
+        self.composite_controller.reset()
+
     def setup_references(self):
         """
         Sets up necessary reference for robots, bases, grippers, and objects.

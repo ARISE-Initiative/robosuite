@@ -566,6 +566,15 @@ class RobotEnv(MujocoEnv):
             # Lastly, replace camera names with the updated ones
             self.camera_names = temp_names
 
+    def reset_controllers(self):
+        """
+        Creates fresh robot controllers at the current simulation state. Call this after directly setting the
+        simulation state (e.g.: sim.reset(), sim.set_state_from_flattened(), sim.forward()) and before stepping, so
+        that actions are applied as if the episode had started from that state.
+        """
+        for robot in self.robots:
+            robot.reset_controllers()
+
     def _pre_action(self, action, policy_step=False):
         """
         Overrides the superclass method to control the robot(s) within this enviornment using their respective
