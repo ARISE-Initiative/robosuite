@@ -12,6 +12,24 @@ import numpy as np
 
 import robosuite
 from robosuite.controllers import load_composite_controller_config
+from robosuite.wrappers import DataCollectionWrapper
+
+
+def test_mobile_base_records_original_commands(tmp_path):
+    env = robosuite.make(
+        "Lift", robots="PandaOmron", seed=0, has_renderer=False, has_offscreen_renderer=False, use_camera_obs=False
+    )
+    recorder = DataCollectionWrapper(env, str(tmp_path), use_env_xml_for_reset=True)
+    try:
+        recorder.reset()
+        commands = np.random.default_rng(0).uniform(-1, 1, (10, env.action_dim))
+        for action in commands:
+            original = action.copy()
+            recorder.step(action)
+            np.testing.assert_array_equal(action, original)
+        np.testing.assert_array_equal([info["actions"] for info in recorder.action_infos], commands)
+    finally:
+        recorder.close()
 
 
 def test_playback():

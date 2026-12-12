@@ -209,6 +209,7 @@ class MobileBaseJointVelocityController(MobileBaseController):
         # input raw base action is delta relative to current pose of base
         # controller expects deltas relative to initial pose of base at start of episode
         # transform deltas from current base pose coordinates to initial base pose coordinates
+        action = np.copy(action)  # The caller records the original command after step().
         x, y = action[0:2]
 
         # do the reverse of theta rotation
