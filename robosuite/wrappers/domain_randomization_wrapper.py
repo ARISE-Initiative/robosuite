@@ -207,15 +207,13 @@ class DomainRandomizationWrapper(Wrapper):
         # normal env reset
         ret = super().reset()
 
-        # save the original env parameters
+        # A hard reset replaces the sim; save defaults from the new model.
+        for modder in self.modders:
+            modder.update_sim(self.env.sim)
         self.save_default_domain()
 
         # reset counter for doing domain randomization at a particular frequency
         self.step_counter = 0
-
-        # update sims
-        for modder in self.modders:
-            modder.update_sim(self.env.sim)
 
         if self.randomize_on_reset:
             # domain randomize + regenerate observation
