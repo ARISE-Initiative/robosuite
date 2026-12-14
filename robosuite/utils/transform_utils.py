@@ -758,6 +758,9 @@ def clip_rotation(quat, limit):
 
     # First, normalize the quaternion
     quat = quat / np.linalg.norm(quat)
+    # q and -q are the same rotation; use the one with w >= 0 so the angle stays within [0, pi]
+    if quat[3] < 0:
+        quat = -quat
 
     den = np.sqrt(max(1 - quat[3] * quat[3], 0))
     if den == 0:
