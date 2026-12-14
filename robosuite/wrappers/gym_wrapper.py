@@ -126,7 +126,7 @@ class GymWrapper(Wrapper, gym.Env):
 
     def reset(self, seed=None, options=None):
         """
-        Extends env reset method to return observation instead of normal OrderedDict and optionally resets seed
+        Reset the environment and optionally reseed its random number generator.
 
         Returns:
             2-tuple:
@@ -134,10 +134,12 @@ class GymWrapper(Wrapper, gym.Env):
                 - (dict) an empty dictionary, as part of the standard return format
         """
         if seed is not None:
-            if isinstance(seed, int):
-                np.random.seed(seed)
-            else:
+            if not isinstance(seed, int):
                 raise TypeError("Seed must be an integer type!")
+            gym.Env.reset(self, seed=seed)
+            # Keep the generator shared with placement samplers on soft resets.
+            bit_generator = self.env.rng.bit_generator
+            bit_generator.state = type(bit_generator)(seed).state
         ob_dict = self.env.reset()
         obs = self._flatten_obs(ob_dict) if self.flatten_obs else self._filter_obs(ob_dict)
         return obs, {}
