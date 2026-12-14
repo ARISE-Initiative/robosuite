@@ -8,6 +8,10 @@ from robosuite.robots import ROBOT_CLASS_MAPPING, FixedBaseRobot, MobileRobot
 from robosuite.robots.legged_robot import LeggedRobot
 from robosuite.utils.observables import Observable, sensor
 
+# MuJoCo impratio (ratio of frictional to normal constraint impedance) used while a gripper holds an object
+# (see ManipulationEnv.step)
+GRASP_IMPRATIO = 3e3
+
 
 class ManipulationEnv(RobotEnv):
     """
@@ -214,6 +218,83 @@ class ManipulationEnv(RobotEnv):
         vis_set = super()._visualizations
         vis_set.add("grippers")
         return vis_set
+
+    def _setup_references(self):
+        """
+        Sets up references to important components. In addition to the superclass references, stores lookup tables
+        used to detect a held object (see @_object_held): the finger side of each geom and the bodies that can be held.
+        """
+        super()._setup_references()
+
+        model = self.sim.model
+        self._finger_side = None
+        geom_names = set(model.geom_names)
+        # finger side of each geom: 2 * i + 1 (left) or 2 * i + 2 (right) for the i-th gripper, 0 for other geoms
+        finger_side = np.zeros(model.ngeom, dtype=int)
+        gripper_roots = []
+        for robot in self.robots:
+            for arm in robot.arms:
+                gripper = robot.gripper[arm]
+                gripper_roots.append(model.body_name2id(gripper.root_body))
+                geoms = gripper.important_geoms
+                left, right = (
+                    [
+                        model.geom_name2id(g)
+                        for g in set(geoms.get(f"{side}_finger", []) + geoms.get(f"{side}_fingerpad", [])) & geom_names
+                    ]
+                    for side in ("left", "right")
+                )
+                if left and right:
+                    finger_side[left] = 2 * len(gripper_roots) - 1
+                    finger_side[right] = 2 * len(gripper_roots)
+        if not finger_side.any():
+            return
+        self._finger_side = finger_side
+        # bodies that can be held: movable bodies outside the kinematic trees of the robots that carry the grippers
+        self._holdable = (model.body_weldid != 0) & ~np.isin(model.body_rootid, model.body_rootid[gripper_roots])
+
+    def step(self, action):
+        """
+        Takes a step in simulation with control command @action (see the superclass method).
+
+        MuJoCo's soft contacts never stick exactly: a friction force needs a small slip velocity, so an object held
+        still in a gripper under a steady load (e.g. gravity acting off its grasp axis) creeps at a constant rate,
+        well inside its friction cone. The slip velocity is proportional to the softness of the friction constraints,
+        which is the softness of the normal constraint divided by impratio; a large impratio is MuJoCo's recommended
+        way to reduce slip (https://mujoco.readthedocs.io/en/stable/overview.html#softness-and-slip). It is raised to
+        GRASP_IMPRATIO for this step only while a gripper holds an object (see @_object_held), and the model's own
+        setting is restored afterwards, so simulation is unchanged while no object is held.
+        """
+        opt = self.sim.model.opt
+        model_impratio = opt.impratio
+        if self._object_held():
+            opt.impratio = max(model_impratio, GRASP_IMPRATIO)
+        try:
+            return super().step(action)
+        finally:
+            opt.impratio = model_impratio
+
+    def _object_held(self):
+        """
+        Checks whether a gripper holds an object: a movable body that is not part of a robot and touches both the left
+        and the right finger side of a gripper.
+
+        Returns:
+            bool: True if any gripper holds an object
+        """
+        ncon = self.sim.data.ncon
+        if self._finger_side is None or ncon == 0:
+            return False
+        contact_geoms = self.sim.data.contact.geom[:ncon]
+        # finger side touched by each contact and the body on the other side, as seen from either side
+        sides = self._finger_side[contact_geoms]
+        bodies = self.sim.model.geom_bodyid[contact_geoms[:, ::-1]]
+        touching = (sides > 0) & self._holdable[bodies]
+        if not touching.any():
+            return False
+        touches = set(zip(bodies[touching].tolist(), sides[touching].tolist()))
+        # held: the same body touches the left (odd) and the right (next even) side of a gripper
+        return any(side % 2 == 1 and (body, side + 1) in touches for body, side in touches)
 
     def _get_obj_eef_sensor(self, prefix, obj_key, fn_name, modality):
         """
