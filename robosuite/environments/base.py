@@ -267,6 +267,8 @@ class MujocoEnv(metaclass=EnvMeta):
 
         # Create the simulation instance
         self.sim = MjSim.from_xml_string(xml)
+        # geoms of the objects cleared out of the task space (see clear_objects) and their original contact settings
+        self._cleared_contacts = None
 
         # run a single step to make sure changes have propagated through sim state
         self.sim.forward()
@@ -593,13 +595,28 @@ class MujocoEnv(metaclass=EnvMeta):
         Clears objects with the name @object_names out of the task space. This is useful
         for supporting task modes with single types of objects, as in
         @self.single_object_mode without changing the model definition.
+        Cleared objects also make no contacts until they are cleared no more: otherwise they keep colliding with the
+        floor far away, which costs constraint solver time at every step.
         Args:
             object_names (str or list of str): Name of object(s) to remove from the task workspace
         """
         object_names = {object_names} if type(object_names) is str else set(object_names)
+        model = self.sim.model
+        # restore the contacts of the objects cleared before (a soft reset keeps the model)
+        if getattr(self, "_cleared_contacts", None) is not None:
+            geoms, contype, conaffinity = self._cleared_contacts
+            model.geom_contype[geoms] = contype
+            model.geom_conaffinity[geoms] = conaffinity
+        bodies = []
         for obj in self.model.mujoco_objects:
             if obj.name in object_names:
                 self.sim.data.set_joint_qpos(obj.joints[0], np.array((10, 10, 10, 1, 0, 0, 0)))
+                bodies.append(model.body_name2id(obj.root_body))
+        # every geom of the cleared objects
+        geoms = np.flatnonzero(np.isin(model.body_rootid[model.geom_bodyid], bodies))
+        self._cleared_contacts = (geoms, model.geom_contype[geoms].copy(), model.geom_conaffinity[geoms].copy())
+        model.geom_contype[geoms] = 0
+        model.geom_conaffinity[geoms] = 0
 
     def visualize(self, vis_settings):
         """
