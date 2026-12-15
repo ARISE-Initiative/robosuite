@@ -175,37 +175,37 @@
                 <site name="right_center" pos="0 0 0" size="0.01" rgba="1 0.3 0.3 1" group="2"/>
                 <body name="arm_right_1_link" pos="0.02556 -0.19 -0.171" euler="0 0 -1.57079632679">
                   <joint name="arm_right_1_joint" type="hinge" limited="true" axis="0 0 1" damping="10.0" range="-1.1780972451 1.57079632679"/>
-                  <inertial pos="0.061191 -0.022397 -0.012835" mass="1.563428" fullinertia="0.002471 0.006132 0.006704 0.001809 -0.001202 0.000494"/>
+                  <inertial pos="0.061191 -0.022397 -0.012835" mass="1.563428" diaginertia="0.4 0.4 0.4"/>
                   <geom type="mesh" material="White" contype="0" conaffinity="0" group="1" mesh="arm_1"/>
                   <geom type="mesh" material="White" name="arm_1_collision" group="0" friction="1 0 0" mesh="arm_1_collision"/>
                   <!-- Right arm link 2 -->
                   <body name="arm_right_2_link" pos="0.125 -0.0195 -0.031" euler="-1.57079632679 0.0 0.0">
                     <joint name="arm_right_2_joint" type="hinge" limited="true" axis="0 0 1" damping="100.0" range="-1.1780972451 1.57079632679"/>
-                    <inertial pos="0.030432 0.000229 -0.005942" mass="1.800397" fullinertia="0.001809 0.004333 0.004341 1.5e-05 0.000254 1.4e-05"/>
+                    <inertial pos="0.030432 0.000229 -0.005942" mass="1.800397" diaginertia="0.4 0.4 0.4"/>
                     <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="arm_2"/>
                     <geom type="mesh" material="DarkGrey" name="arm_2_collision" group="0" friction="1 0 0" mesh="arm_2_collision"/>
                     <!-- Right arm link 3 -->
                     <body name="arm_right_3_link" pos="0.0895 0.0 -0.0015" quat="0.5 -0.5 -0.5 0.5">
                       <joint name="arm_right_3_joint" type="hinge" limited="true" axis="0 0 1" damping="30.0" range="-0.785398163397 3.92699081699"/>
-                      <inertial pos="0.007418 -0.004361 -0.134194" mass="2.343502" fullinertia="0.0254413181 0.0259555866 0.00372877207 -0.000136704283 -0.00223544052 0.00110925761"/>
+                      <inertial pos="0.007418 -0.004361 -0.134194" mass="2.343502" diaginertia="0.4 0.4 0.4"/>
                       <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="arm_3"/>
                       <geom type="mesh" material="DarkGrey" name="arm_3_collision" group="0" friction="1 0 0" mesh="arm_3_collision"/>
                       <!-- Right arm link 4 -->
                       <body name="arm_right_4_link" pos="-0.02 -0.027 -0.222" quat="0.5 -0.5 -0.5 -0.5">
                         <joint name="arm_right_4_joint" type="hinge" limited="true" axis="0 0 1" damping="10.0" range="-0.392699081699 2.35619449019"/>
-                        <inertial pos="-0.095658 0.014666 0.018133" mass="1.432697" fullinertia="0.00204 0.008424 0.008686 0.000725 -0.00115 -0.000204"/>
+                        <inertial pos="-0.095658 0.014666 0.018133" mass="1.432697" diaginertia="0.4 0.4 0.4"/>
                         <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="arm_4"/>
                         <geom type="mesh" material="DarkGrey" name="arm_4_collision" group="0" friction="1 0 0" mesh="arm_4_collision"/>
                         <!-- Right arm link 5 -->
                         <body name="arm_right_5_link" pos="-0.162 0.02 0.027" quat="0.7071067811865475 1.7312262734492379e-12 -0.7071067811865475 -1.7311707622980066e-12">
                           <joint name="arm_right_5_joint" type="hinge" limited="true" axis="0 0 1" damping="10.0" range="-2.09439510239 2.09439510239"/>
-                          <inertial pos="0.001078 -0.000151 -0.077173" mass="1.655819" fullinertia="0.006138 0.00564 0.001797 -4e-06 0.000156 2.2e-05"/>
+                          <inertial pos="0.001078 -0.000151 -0.077173" mass="1.655819" diaginertia="0.4 0.4 0.4"/>
                           <geom type="mesh" material="LightGrey" contype="0" conaffinity="0" group="1" mesh="arm_5-wrist-2017"/>
                           <geom type="mesh" material="LightGrey" name="arm_5_collision" group="0" friction="1 0 0" mesh="arm_5_collision-wrist-2017"/>
                           <!-- Right arm link 6 -->
                           <body name="arm_right_6_link" pos="0 0 0.15" quat="0.5 -0.5 -0.5 -0.5">
                             <joint name="arm_right_6_joint" type="hinge" limited="true" axis="0 0 1" damping="10.0" range="-1.41371669412 1.41371669412"/>
-                            <inertial pos="-0.000153 -0.003122 0.000183" mass="0.370063" fullinertia="0.000215 0.00017 0.000174 0 0 2e-06"/>
+                            <inertial pos="-0.000153 -0.003122 0.000183" mass="0.370063" diaginertia="0.4 0.4 0.4"/>
                             <geom type="mesh" material="LightGrey" contype="0" conaffinity="0" group="1" mesh="arm_6-wrist-2017"/>
                             <geom type="mesh" material="LightGrey" name="arm_6_collision" group="0" friction="1 0 0" mesh="arm_6_collision-wrist-2017"/>
                             <!-- Right hand -->
@@ -232,37 +232,37 @@
                 <!-- left arm link 1 -->
                 <body name="arm_left_1_link" pos="0.02556 0.19 -0.171" quat="0 0.7071067811882787 0.7071067811848163 0">
                   <joint name="arm_left_1_joint" type="hinge" limited="true" axis="0 0 1" damping="10.0" range="-1.1780972451 1.57079632679"/>
-                  <inertial pos="0.061191 -0.022397 -0.012835" mass="1.563428" fullinertia="0.002471 0.006132 0.006704 0.001809 -0.001202 0.000494"/>
+                  <inertial pos="0.061191 -0.022397 -0.012835" mass="1.563428" diaginertia="0.4 0.4 0.4"/>
                   <geom type="mesh" material="White" contype="0" conaffinity="0" group="1" mesh="arm_1_left"/>
                   <geom type="mesh" material="White" name="arm_1_left_collision" group="0" friction="1 0 0" mesh="arm_1_left_collision"/>
                   <!-- left arm link 2 -->
                   <body name="arm_left_2_link" pos="0.125 -0.0195 0.031" euler="1.57079632679 0.0 0.0">
                     <joint name="arm_left_2_joint" type="hinge" limited="true" axis="0 0 1" damping="100.0" range="-1.1780972451 1.57079632679"/>
-                    <inertial pos="0.030432 0.000229 -0.005942" mass="1.800397" fullinertia="0.001809 0.004333 0.004341 1.5e-05 0.000254 1.4e-05"/>
+                    <inertial pos="0.030432 0.000229 -0.005942" mass="1.800397" diaginertia="0.4 0.4 0.4"/>
                     <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="arm_2_left"/>
                     <geom type="mesh" material="DarkGrey" name="arm_2_left_collision" group="0" friction="1 0 0" mesh="arm_2_left_collision"/>
                     <!-- left arm link 3 -->
                     <body name="arm_left_3_link" pos="0.0895 0.0 -0.0015" quat="0.5 0.5 0.5 0.5">
                       <joint name="arm_left_3_joint" type="hinge" limited="true" axis="0 0 1" damping="30.0" range="-0.785398163397 3.92699081699"/>
-                      <inertial pos="0.007418 -0.004361 -0.134194" mass="2.343502" fullinertia="0.0254413181 0.0259555866 0.00372877207 -0.000136704283 -0.00223544052 0.00110925761"/>
+                      <inertial pos="0.007418 -0.004361 -0.134194" mass="2.343502" diaginertia="0.4 0.4 0.4"/>
                       <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="arm_3_left"/>
                       <geom type="mesh" material="DarkGrey" name="arm_3_left_collision" group="0" friction="1 0 0" mesh="arm_3_left_collision"/>
                       <!-- left arm link 4 -->
                       <body name="arm_left_4_link" pos="-0.02 -0.027 0.222" quat="0.5 0.5 -0.5 0.5">
                         <joint name="arm_left_4_joint" type="hinge" limited="true" axis="0 0 1" damping="10.0" range="-0.392699081699 2.35619449019"/>
-                        <inertial pos="-0.095658 0.014666 0.018133" mass="1.432697" fullinertia="0.00204 0.008424 0.008686 0.000725 -0.00115 -0.000204"/>
+                        <inertial pos="-0.095658 0.014666 0.018133" mass="1.432697" diaginertia="0.4 0.4 0.4"/>
                         <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="arm_4_left"/>
                         <geom type="mesh" material="DarkGrey" name="arm_4_left_collision" group="0" friction="1 0 0" mesh="arm_4_left_collision"/>
                         <!-- left arm link 5 -->
                         <body name="arm_left_5_link" pos="0.162 -0.02 -0.027" quat="0.7071067811865475 0 -0.7071067811865475 0">
                           <joint name="arm_left_5_joint" type="hinge" limited="true" axis="0 0 1" damping="10.0" range="-2.09439510239 2.09439510239"/>
-                          <inertial pos="0.001078 -0.000151 -0.077173" mass="1.655819" fullinertia="0.006138 0.00564 0.001797 -4e-06 0.000156 2.2e-05"/>
+                          <inertial pos="0.001078 -0.000151 -0.077173" mass="1.655819" diaginertia="0.4 0.4 0.4"/>
                           <geom type="mesh" material="LightGrey" contype="0" conaffinity="0" group="1" mesh="arm_5_left-wrist-2017"/>
                           <geom type="mesh" material="LightGrey" name="arm_5_left_collision" group="0" friction="1 0 0" mesh="arm_5_left_collision-wrist-2017"/>
                           <!-- left arm link 6 -->
                           <body name="arm_left_6_link" pos="0 0 -0.15" quat="0.5 -0.5 -0.5 -0.5">
                             <joint name="arm_left_6_joint" type="hinge" limited="true" axis="0 0 1" damping="10.0" range="-1.41371669412 1.41371669412"/>
-                            <inertial pos="-0.000153 -0.003122 0.000183" mass="0.370063" fullinertia="0.000215 0.00017 0.000174 0 0 2e-06"/>
+                            <inertial pos="-0.000153 -0.003122 0.000183" mass="0.370063" diaginertia="0.4 0.4 0.4"/>
                             <geom type="mesh" material="LightGrey" contype="0" conaffinity="0" group="1" mesh="arm_6_left-wrist-2017"/>
                             <geom type="mesh" material="LightGrey" name="arm_6_left_collision" group="0" friction="1 0 0" mesh="arm_6_left_collision-wrist-2017"/>
                             <!-- left hand -->
