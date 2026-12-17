@@ -9,7 +9,6 @@ import os
 import random
 import time
 
-import h5py
 import numpy as np
 
 from robosuite.wrappers import Wrapper
@@ -88,6 +87,16 @@ class DemoSamplerWrapper(Wrapper):
         open_loop_window_increment=25,
     ):
         super().__init__(env)
+
+        # h5py is an optional dependency (see requirements-extra.txt), so import it here
+        # instead of at module level to keep `import robosuite.wrappers` working without it
+        try:
+            import h5py
+        except ImportError as e:
+            raise ImportError(
+                "DemoSamplerWrapper requires h5py. Install it with `pip install h5py` "
+                "or `pip install -r requirements-extra.txt`."
+            ) from e
 
         self.demo_path = demo_path
         hdf5_path = os.path.join(self.demo_path, "demo.hdf5")
