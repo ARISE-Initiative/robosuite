@@ -310,6 +310,11 @@ class DemoSamplerWrapper(Wrapper):
 
         # read the model xml, using the metadata stored in the attribute for this episode
         model_file = self.demo_file["data/{}".format(ep_ind)].attrs["model_file"]
+        if isinstance(model_file, bytes):
+            model_file = model_file.decode("utf-8")
+        if model_file.lstrip().startswith("<"):
+            return model_file
+
         model_path = os.path.join(self.demo_path, "models", model_file)
         with open(model_path, "r") as model_f:
             model_xml = model_f.read()
