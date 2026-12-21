@@ -60,37 +60,37 @@
     <!-- Base of robot definition -->
     <body name="base">
       <!-- <freejoint/> -->
-      <inertial pos="0 0 0" mass="0.001" diaginertia="0.4 0.4 0.4"/>
+      <inertial pos="0 0 0" mass="0.001" diaginertia="1e-6 1e-6 1e-6"/>
       <body name="base_link" pos="0 0 0.0985">
-        <inertial pos="-0.00000106 0.00000109 0.0000387" mass="28.26649" diaginertia="0.4 0.4 0.4"/>
+        <inertial pos="-0.00000106 0.00000109 0.0000387" mass="28.26649" fullinertia="0.465408937 0.483193291 0.550939703 0.002160024 -0.001760255 -0.000655952"/>
         <geom type="mesh" material="White" contype="0" conaffinity="0" group="1" mesh="base"/>
         <geom type="mesh" material="White" name="base_collision" group="0" friction="1 0 0" mesh="base_collision"/>
         <body name="wheeled_base">
           <!-- Wheeled base of the robot -->
           <body name="base_cover_link" pos="0 0 0.13">
-            <inertial pos="0.22414000000 0.00002000000 0.04681000000" mass="0.25821000000" diaginertia="0.4 0.4 0.4"/>
+            <inertial pos="0.22414000000 0.00002000000 0.04681000000" mass="0.25821000000" fullinertia="0.00023719188 0.00028335052 0.00038497063 6.119e-08 -1.1799e-07 7.74e-09"/>
             <geom type="mesh" material="Orange" contype="0" conaffinity="0" group="1" mesh="base_ring"/>
           </body>
           <!-- Right wheel -->
           <body name="wheel_right_link" pos="0 -0.2022 0" euler="-1.57079632679 0 0">
-            <inertial pos="0 0 -0.00207" mass="1.82362" diaginertia="0.4 0.4 0.4"/>
+            <inertial pos="0 0 -0.00207" mass="1.82362" fullinertia="0.00499743171 0.00499741733 0.00839239692 4.464e-08 -2.245e-08 -1.64e-09"/>
             <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="wheel"/>
             <geom type="cylinder" material="DarkGrey" name="wheel_right_collision" group="0" friction="1 0 0" size="0.0985 0.04"/>
           </body>
           <!-- End of right wheel -->
           <!-- Left wheel -->
           <body name="wheel_left_link" pos="0 0.2022 0" euler="-1.57079632679 0 0">
-            <inertial pos="0 0 0.00207" mass="1.82362" diaginertia="0.4 0.4 0.4"/>
+            <inertial pos="0 0 0.00207" mass="1.82362" fullinertia="0.00499743171 0.00499741733 0.00839239692 -4.464e-08 -2.245e-08 1.64e-09"/>
             <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="wheel"/>
             <geom type="cylinder" material="DarkGrey" name="wheel_left_collision" group="0" friction="1 0 0" size="0.0985 0.04"/>
           </body>
           <!-- End of left wheel -->
           <!-- Front right caster -->
           <body name="ignore_caster_front_right_1_link" pos="0.1695 -0.102 -0.0335">
-            <inertial pos="-0.00634599 0.00005347 -0.02037519" mass="0.05144761" diaginertia="0.4 0.4 0.4"/>
+            <inertial pos="-0.00634599 0.00005347 -0.02037519" mass="0.05144761" fullinertia="1.513e-05 1.309e-05 1.198e-05 -3e-08 2.67e-06 -5e-08"/>
             <geom type="mesh" material="Grey" contype="0" conaffinity="0" group="1" mesh="caster_1"/>
             <body name="ignore_caster_front_right_2_link" pos="-0.016 0.0000 -0.040" euler="-1.57079632679 0 0">
-              <inertial pos="0 0 0" mass="0.08855784" diaginertia="0.4 0.4 0.4"/>
+              <inertial pos="0 0 0" mass="0.08855784" fullinertia="1.075e-05 1.541e-05 1.075e-05 0 0 0"/>
               <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="caster_2"/>
               <geom type="cylinder" material="DarkGrey" name="front_right_caster_2" group="0" friction="1 0 0" size="0.025 0.015"/>
             </body>
@@ -98,10 +98,10 @@
           <!-- End of front right caster -->
           <!-- Front left caster -->
           <body name="ignore_caster_front_left_1_link" pos="0.1695 0.102 -0.0335">
-            <inertial pos="-0.00634599 0.00005347 -0.02037519" mass="0.05144761" diaginertia="0.4 0.4 0.4"/>
+            <inertial pos="-0.00634599 0.00005347 -0.02037519" mass="0.05144761" fullinertia="1.513e-05 1.309e-05 1.198e-05 -3e-08 2.67e-06 -5e-08"/>
             <geom type="mesh" material="Grey" contype="0" conaffinity="0" group="1" mesh="caster_1"/>
             <body name="ignore_caster_front_left_2_link" pos="-0.016 0.0000 -0.040" euler="-1.57079632679 0 0">
-              <inertial pos="0 0 0" mass="0.08855784" diaginertia="0.4 0.4 0.4"/>
+              <inertial pos="0 0 0" mass="0.08855784" fullinertia="1.075e-05 1.541e-05 1.075e-05 0 0 0"/>
               <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="caster_2"/>
               <geom type="cylinder" material="DarkGrey" name="front_left_caster_2" group="0" friction="1 0 0" size="0.025 0.015"/>
             </body>
@@ -109,10 +109,10 @@
           <!-- End of front left caster -->
           <!-- Back right caster -->
           <body name="ignore_caster_back_right_1_link" pos="-0.1735 -0.102 -0.0335">
-            <inertial pos="-0.00634599 0.00005347 -0.02037519" mass="0.05144761" diaginertia="0.4 0.4 0.4"/>
+            <inertial pos="-0.00634599 0.00005347 -0.02037519" mass="0.05144761" fullinertia="1.513e-05 1.309e-05 1.198e-05 -3e-08 2.67e-06 -5e-08"/>
             <geom type="mesh" material="Grey" contype="0" conaffinity="0" group="1" mesh="caster_1"/>
             <body name="ignore_caster_back_right_2_link" pos="-0.016 0.0000 -0.040" euler="-1.57079632679 0 0">
-              <inertial pos="0 0 0" mass="0.08855784" diaginertia="0.4 0.4 0.4"/>
+              <inertial pos="0 0 0" mass="0.08855784" fullinertia="1.075e-05 1.541e-05 1.075e-05 0 0 0"/>
               <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="caster_2"/>
               <geom type="cylinder" material="DarkGrey" name="back_right_caster_2" group="0" friction="1 0 0" size="0.025 0.015"/>
             </body>
@@ -120,10 +120,10 @@
           <!-- End of back right caster -->
           <!-- Back left caster -->
           <body name="ignore_caster_back_left_1_link" pos="-0.1735 0.102 -0.0335">
-            <inertial pos="-0.00634599 0.00005347 -0.02037519" mass="0.05144761" diaginertia="0.4 0.4 0.4"/>
+            <inertial pos="-0.00634599 0.00005347 -0.02037519" mass="0.05144761" fullinertia="1.513e-05 1.309e-05 1.198e-05 -3e-08 2.67e-06 -5e-08"/>
             <geom type="mesh" material="Grey" contype="0" conaffinity="0" group="1" mesh="caster_1"/>
             <body name="ignore_caster_back_left_2_link" pos="-0.016 0.0000 -0.040" euler="-1.57079632679 0 0">
-              <inertial pos="0 0 0" mass="0.08855784" diaginertia="0.4 0.4 0.4"/>
+              <inertial pos="0 0 0" mass="0.08855784" fullinertia="1.075e-05 1.541e-05 1.075e-05 0 0 0"/>
               <geom type="mesh" material="DarkGrey" contype="0" conaffinity="0" group="1" mesh="caster_2"/>
               <geom type="cylinder" material="DarkGrey" name="back_left_caster_2" group="0" friction="1 0 0" size="0.025 0.015"/>
             </body>
@@ -135,18 +135,18 @@
         <body name="torso">
           <site name="center" pos="0 0 0" size="0.01" rgba="1 0.3 0.3 1" group="2"/>
           <body name="torso_fixed_link" pos="-0.062 0.0 0.193">
-            <inertial pos="0.02435 -0.00464 0.15900" mass="14.01360" diaginertia="0.4 0.4 0.4"/>
+            <inertial pos="0.02435 -0.00464 0.15900" mass="14.01360" fullinertia="0.383411 0.405773 0.076998 0.000364 -0.024389 -0.000782"/>
             <geom type="mesh" material="LightGrey" contype="0" conaffinity="0" group="1" mesh="torso_fix"/>
             <geom type="box" material="LightGrey" name="torso_fixed_collision_box_1" group="0" friction="1 0 0" size="0.25 0.25 0.04" pos="0.085 0.0 0.02"/>
             <body name="torso_fixed_column_link" pos="0 0 0.195">
-                            <inertial pos="0 0 0" mass="0.01" diaginertia="0.4 0.4 0.4"/>
+                            <inertial pos="0 0 0" mass="0.01" fullinertia="1e-06 1e-06 1e-06 0 0 0"/>
                             <geom type="box" material="LightGrey" contype="0" conaffinity="0" group="1" size="0.10 0.10 0.3"/>
                             <geom type="box" material="LightGrey" name="torso_fixed_column_collision" group="0" friction="1 0 0" size="0.10 0.10 0.3"/>
                         </body>
             <!-- Torso lift link -->
             <body name="torso_lift_link" pos="0.0 0.0 0">
               <joint name="torso_lift_joint" type="slide" axis="0 0 1" damping="1000" range="0 0.35"/>
-              <inertial pos="0.04361 -0.00116 -0.17334" mass="9.594213" diaginertia="0.4 0.4 0.4"/>
+              <inertial pos="0.04361 -0.00116 -0.17334" mass="9.594213" fullinertia="0.326395 0.235332 0.176168 -0.000844 -0.018905 0.009042"/>
               <geom type="mesh" material="White" contype="0" conaffinity="0" group="1" mesh="torso_lift_dual_arm" pos="0.0 0.0 0.597"/>
               <geom type="mesh" material="LightGrey" name="torso_lift_collision" group="0" friction="1 0 0" mesh="torso_lift_collision_core" pos="0.0 0.0 0"/>
               <geom type="mesh" material="LightGrey" name="torso_lift_collision_shoulder_right" group="0" friction="1 0 0" mesh="torso_lift_collision_shoulder" pos="0.18 0.17 0.15556"/>
@@ -155,14 +155,14 @@
               <body name="head" pos="0 0 0.597">
                 <body name="head_1_link" pos="0.182 0.0 0.0" euler="0 0 0">
                   <joint name="head_1_joint" type="hinge" limited="true" axis="0 0 1" damping="20" range="-1.308996939 1.308996939"/>
-                  <inertial pos="-0.00508 0.00237 0.07229" mass="0.62220" diaginertia="0.4 0.4 0.4"/>
+                  <inertial pos="-0.00508 0.00237 0.07229" mass="0.62220" fullinertia="0.001192 0.001402 0.000889 -7e-06 9.6e-05 4e-06"/>
                   <geom type="mesh" material="White" contype="0" conaffinity="0" group="1" mesh="head_1"/>
                   <geom type="mesh" material="White" name="head_1_collision" group="0" friction="1 0 0" mesh="head_1_collision"/>
                   <body name="head_2_link" pos="0.005 0.0 0.098" euler="1.57079632679 0 0">
                     <!-- Note: the quaternion of the camera is in its own canonical camera frame. The z axis is the focal direction -->
                     <camera mode="fixed" name="robotview" pos="0.07 0 0" quat="0.7071067811865476 0.0 -0.7071067811865475 0.0"/>
                     <joint name="head_2_joint" type="hinge" limited="true" axis="0 0 1" damping="20" range="-1.0471975512 0.785398163397"/>
-                    <inertial pos="0.04700 0.05542 0.00022" mass="0.66123" diaginertia="0.4 0.4 0.4"/>
+                    <inertial pos="0.04700 0.05542 0.00022" mass="0.66123" fullinertia="0.00462 0.004861 0.003132 0.000689 6e-06 6e-06"/>
                     <geom type="mesh" material="White" contype="0" conaffinity="0" group="1" mesh="head_2"/>
                     <geom type="mesh" material="White" name="head_2_collision" group="0" friction="1 0 0" mesh="head_2_collision"/>
                   </body>
