@@ -194,9 +194,15 @@ def transform_from_pixels_to_world(pixels, depth_map, camera_to_world_transform)
 
     # sample from the depth map using the pixel locations with bilinear sampling
     pixels = pixels.astype(float)
-    im_h, im_w = depth_map.shape[-2:]
-    depth_map_reshaped = depth_map.reshape(-1, im_h, im_w, 1)
-    z = bilinear_interpolate(im=depth_map_reshaped, x=pixels[..., 1:2], y=pixels[..., 0:1])
+    im_h, im_w = depth_map.shape[-3:-1]
+    depth_map_reshaped = depth_map.reshape(-1, im_h, im_w)
+    # Each pixel belongs to a separate depth image, even for multiple leading batch dimensions.
+    z = np.array(
+        [
+            bilinear_interpolate(im=image, x=col, y=row)
+            for image, (row, col) in zip(depth_map_reshaped, pixels.reshape(-1, 2))
+        ]
+    )
     z = z.reshape(*depth_map_leading_shape, 1)  # shape [..., 1]
 
     # form 4D homogenous camera vector to transform - [x * z, y * z, z, 1]
