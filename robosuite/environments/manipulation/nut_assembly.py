@@ -637,7 +637,12 @@ class NutAssembly(ManipulationEnv):
                 ]
             )
             r_reach = 1 - np.tanh(10.0 * dist)
-            self.objects_on_pegs[i] = int(self.on_peg(obj_pos, i) and r_reach < 0.6)
+            # Only count the nut if it is not currently being grasped; the gripper
+            # distance alone is not a reliable proxy for a release, since the handle
+            # sits farther from the nut center than the r_reach threshold, so a
+            # gripper still holding the handle also satisfies r_reach < 0.6
+            grasping = self._check_grasp(gripper=self.robots[0].gripper, object_geoms=nut.contact_geoms)
+            self.objects_on_pegs[i] = int(self.on_peg(obj_pos, i) and r_reach < 0.6 and not grasping)
 
         if self.single_object_mode > 0:
             return np.sum(self.objects_on_pegs) > 0  # need one object on peg
