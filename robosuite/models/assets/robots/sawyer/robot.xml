@@ -261,4 +261,8 @@
       </body>
     </body>
   </worldbody>
+  <contact>
+    <!-- These two shapes touch exactly at the base joint; Rethink's own collision list disables the pair as well -->
+    <exclude body1="right_arm_base_link" body2="right_l0"/>
+  </contact>
 </mujoco>
