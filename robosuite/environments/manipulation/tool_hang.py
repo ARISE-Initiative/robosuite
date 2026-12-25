@@ -12,6 +12,11 @@ from robosuite.utils.observables import Observable, sensor
 from robosuite.utils.placement_samplers import SequentialCompositeSampler, UniformRandomSampler
 from robosuite.utils.sim_utils import check_contact
 
+# A geometrically inserted tool can still be moving through the first few
+# millimetres of the hook. Require its free-joint linear speed to settle below
+# this threshold before the sparse success/reward signal is emitted.
+TOOL_HANG_SUCCESS_MAX_LINEAR_SPEED = 0.05  # m/s
+
 
 class ToolHang(ManipulationEnv):
     """
@@ -601,7 +606,16 @@ class ToolHang(ManipulationEnv):
         Returns:
             bool: True if tool is hung on frame correctly
         """
-        return self._check_frame_assembled() and self._check_tool_on_frame()
+        if not (self._check_frame_assembled() and self._check_tool_on_frame()):
+            return False
+
+        # The geometric checks above can pass during a brief insertion contact
+        # while the wrench is still dropping. Do not award success until the
+        # free joint's linear velocity has settled.
+        tool_joint_id = self.sim.model.joint_name2id(self.tool.joints[0])
+        tool_dof_adr = self.sim.model.jnt_dofadr[tool_joint_id]
+        tool_linear_speed = np.linalg.norm(self.sim.data.qvel[tool_dof_adr : tool_dof_adr + 3])
+        return tool_linear_speed <= TOOL_HANG_SUCCESS_MAX_LINEAR_SPEED
 
     def _check_frame_assembled(self):
         """
