@@ -347,9 +347,9 @@ class TwoArmTransport(TwoArmEnv):
             name="payload",
             handle_radius=0.015,
             handle_length=0.20,
-            handle_density=150.0,
+            handle_density=700.0,
             handle_friction=4.0,
-            head_density_ratio=1.5,
+            head_density_ratio=3.5,
             rng=self.rng,
         )
         trash = BoxObject(name="trash", size=[0.02, 0.02, 0.02], material=redwood, rng=self.rng)
