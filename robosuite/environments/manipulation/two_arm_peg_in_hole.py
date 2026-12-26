@@ -349,6 +349,7 @@ class TwoArmPegInHole(TwoArmEnv):
             name="peg",
             size_min=(self.peg_radius[0], self.peg_length),
             size_max=(self.peg_radius[1], self.peg_length),
+            friction=[0.5, 0.01, 0.001],  # wood on wood; MuJoCo uses the larger of peg and plate friction
             material=greenwood,
             rgba=[0, 1, 0, 1],
             joints=None,
