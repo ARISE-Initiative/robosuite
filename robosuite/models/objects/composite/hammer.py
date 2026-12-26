@@ -23,12 +23,15 @@ class HammerObject(CompositeObject):
             uniformly for the handle length
 
         handle_density (float or 2-array of float): Either specific or range of values to draw randomly from
-            uniformly for the handle density (in SI units). Note that this value is scaled x4 for the hammer head
+            uniformly for the handle density (in SI units). The default is the range of common hardwoods.
+            Note that this value is scaled by @head_density_ratio for the hammer head
 
         handle_friction (float or 2-array of float): Either specific or range of values to draw randomly from
             uniformly for the handle friction. Note that Mujoco default values are used for the head
 
-        head_density_ratio (float): Ratio of density of handle to head (including face and claw)
+        head_density_ratio (float): Ratio of density of head (including face and claw) to handle. The default is below
+            that of solid steel because the block-shaped head is bulkier than a real claw hammer's: it gives the head
+            the mass of a real one (about 0.2 to 0.7 kg over the default sizes)
 
         use_texture (bool): If true, geoms will be defined by realistic textures and rgba values will be ignored
 
@@ -52,9 +55,9 @@ class HammerObject(CompositeObject):
         handle_shape="box",
         handle_radius=(0.015, 0.02),
         handle_length=(0.1, 0.25),
-        handle_density=(100, 250),
+        handle_density=(600, 800),
         handle_friction=(3.0, 5.0),
-        head_density_ratio=2.0,
+        head_density_ratio=3.5,
         use_texture=True,
         rgba_handle=None,
         rgba_head=None,
