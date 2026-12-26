@@ -7,7 +7,7 @@
   <worldbody>
     <body>
       <body name="object">
-        <geom pos="0 0 0" mesh="milk_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" material="ceramic" group="0" condim="4"/>
+        <geom pos="0 0 0" mesh="milk_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.005 0.1" material="ceramic" group="0" condim="4"/>
       </body>
       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.085" name="bottom_site"/>
       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.075" name="top_site"/>
