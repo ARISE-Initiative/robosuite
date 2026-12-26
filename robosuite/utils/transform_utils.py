@@ -185,12 +185,16 @@ def quat_slerp(quat0, quat1, fraction, shortestpath=True):
     elif fraction == 1.0:
         return q1
     d = np.dot(q0, q1)
-    if abs(abs(d) - 1.0) < EPS:
-        return q0
     if shortestpath and d < 0.0:
         # invert rotation
         d = -d
         q1 *= -1.0
+    if d >= 1.0 - EPS:
+        # The float32 dot product can round to one for distinct nearby rotations.
+        # Normalized linear interpolation retains their intermediate orientations.
+        return unit_vector((1.0 - fraction) * q0 + fraction * q1)
+    if abs(d + 1.0) < EPS:
+        return q0
     angle = math.acos(np.clip(d, -1, 1))
     if abs(angle) < EPS:
         return q0
