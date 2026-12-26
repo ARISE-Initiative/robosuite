@@ -336,7 +336,7 @@ class ToolHang(ManipulationEnv):
             density=2000.0,
             solref=(0.02, 1.0),
             solimp=(0.998, 0.998, 0.001),
-            friction=(0.95, 0.3, 0.1),
+            friction=(0.95, 0.005, 0.1),
         )
 
         self.tool_args = self.real_tool_args
