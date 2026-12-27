@@ -41,6 +41,9 @@
 
         <tendon name="finger1_12_cpl" 	tendon1="finger1_12_cpl"/>
 		<tendon name="finger1_23_cpl" 	tendon1="finger1_23_cpl"/>
+
+		<!-- One motor drives both fingers, so they always move together -->
+		<joint joint1="finger_joint" joint2="right_outer_knuckle_joint" polycoef="0 -1 0 0 0" solref="0.005 1" solimp="0.95 0.99 0.001"/>
 	</equality>
     <actuator>
         <position name='finger_1' ctrllimited="true" kp="20" joint='finger_joint' ctrlrange='0 0.7'/>
