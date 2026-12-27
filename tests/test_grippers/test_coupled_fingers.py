@@ -9,7 +9,7 @@ from robosuite.models.grippers import GRIPPER_MAPPING, GripperTester
 
 @pytest.mark.parametrize(
     "gripper_name, push",  # push: force (N) or torque (Nm) on one finger
-    [("PandaGripper", 25), ("RethinkGripper", 25), ("Robotiq85Gripper", 3), ("Robotiq140Gripper", 3)],
+    [("PandaGripper", 60), ("RethinkGripper", 25), ("Robotiq85Gripper", 3), ("Robotiq140Gripper", 3)],
 )
 def test_coupled_fingers(gripper_name, push):
     gripper = GRIPPER_MAPPING[gripper_name]()
