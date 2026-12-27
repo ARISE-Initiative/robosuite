@@ -62,6 +62,16 @@ class GripperModel(MujocoXMLModel):
         return 0.0
 
     @property
+    def delay(self):
+        """
+        How long a command takes to reach the gripper's actuators
+
+        Returns:
+            float: Delay (in seconds)
+        """
+        return 0.0
+
+    @property
     def dof(self):
         """
         Defines the number of DOF of the gripper

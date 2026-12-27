@@ -48,6 +48,7 @@ The ``GripperModel`` class serves as a direct intermediary class that reads in i
 
   .. automethod:: format_action
   .. autoproperty:: speed
+  .. autoproperty:: delay
   .. autoproperty:: dof
   .. autoproperty:: init_qpos
   .. autoproperty:: _important_sites
