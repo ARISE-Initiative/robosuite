@@ -353,15 +353,18 @@ class CameraMover:
         mocap = ET.SubElement(wb, "body")
         mocap.set("name", self.mover_body_name)
         mocap.set("mocap", "true")
-        mocap.set("pos", camera.get("pos"))
-        mocap.set("quat", camera.get("quat"))
-        new_camera = ET.SubElement(mocap, "camera")
-        new_camera.set("mode", "fixed")
-        new_camera.set("name", camera.get("name"))
-        new_camera.set("pos", "0 0 0")
+        mocap.set("pos", camera_elem.get("pos", "0 0 0"))
+        # MuJoCo may omit the identity quaternion when saving the model.
+        mocap.set("quat", camera_elem.get("quat", "1 0 0 0"))
 
-        # remove old camera element
+        # Keep the original camera's optical settings and defaults class. Only
+        # its pose changes: it is now fixed at the origin of the mocap body.
+        camera_elem.set("mode", "fixed")
+        camera_elem.attrib.pop("target", None)
+        camera_elem.set("pos", "0 0 0")
+        camera_elem.set("quat", "1 0 0 0")
         wb.remove(camera_elem)
+        mocap.append(camera_elem)
 
         return ET.tostring(tree, encoding="utf8").decode("utf8")
 
