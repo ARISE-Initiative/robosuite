@@ -1,5 +1,7 @@
 """This is a controller that controls the fingers / grippers to do naive gripping. No matter how many fingers the gripper has, they all move in the same direction."""
 
+from collections import deque
+
 import numpy as np
 
 from robosuite.controllers.parts.gripper.gripper_controller import GripperController
@@ -53,6 +55,8 @@ class SimpleGripController(GripperController):
         interpolator (Interpolator): Interpolator object to be used for interpolating from the current joint position to
             the goal joint position during each timestep between inputted actions
 
+        delay (float): Time (in seconds) between a command and its effect on the actuators
+
         **kwargs: Does nothing; placeholder to "sink" any additional arguments so that instantiating this controller
             via an argument dict that has additional extraneous arguments won't raise an error
 
@@ -73,6 +77,7 @@ class SimpleGripController(GripperController):
         qpos_limits=None,
         interpolator=None,
         use_action_scaling=True,
+        delay=0.0,
         **kwargs,  # does nothing; used so no error raised when dict is passed with extra terms used previously
     ):
         super().__init__(
@@ -103,6 +108,10 @@ class SimpleGripController(GripperController):
 
         # action scaling
         self.use_action_scaling = use_action_scaling
+
+        # commands that have not reached the actuators yet, one per simulation step
+        self.delay_steps = int(round(delay / self.model_timestep))
+        self.pending_commands = None
 
         # initialize
         self.goal_qvel = None
@@ -181,6 +190,12 @@ class SimpleGripController(GripperController):
             weight = 0.5 * (ctrl_range[:, 1] - ctrl_range[:, 0])
             self.vels = bias + weight * desired_qvel
 
+        # Apply the command from @delay ago. The first command after a reset has no predecessor, so it acts at once
+        if self.pending_commands is None:
+            self.pending_commands = deque([self.vels] * self.delay_steps)
+        self.pending_commands.append(self.vels)
+        self.vels = self.pending_commands.popleft()
+
         # Always run superclass call for any cleanups at the end
         super().run_controller()
         return self.vels
@@ -190,6 +205,7 @@ class SimpleGripController(GripperController):
         Resets joint position goal to be current position
         """
         self.goal_qvel = self.joint_vel
+        self.pending_commands = None
 
         # Reset interpolator if required
         if self.interpolator is not None:

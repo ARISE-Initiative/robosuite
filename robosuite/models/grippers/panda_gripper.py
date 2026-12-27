@@ -26,6 +26,11 @@ class PandaGripperBase(GripperModel):
         return np.array([0.020833, -0.020833])
 
     @property
+    def delay(self):
+        # Fixed part of the time between a command and the first finger motion in logs of real Franka Hands
+        return 0.2
+
+    @property
     def _important_geoms(self):
         return {
             "left_finger": ["finger1_collision", "finger1_pad_collision"],
@@ -59,7 +64,7 @@ class PandaGripper(PandaGripperBase):
 
     @property
     def speed(self):
-        return 0.2
+        return 0.5
 
     @property
     def dof(self):
