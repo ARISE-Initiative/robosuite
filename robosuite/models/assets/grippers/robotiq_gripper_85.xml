@@ -96,6 +96,10 @@
             </body>
         </body>
     </worldbody>
+    <equality>
+        <!-- One motor drives both fingers, so they always move together -->
+        <joint joint1="finger_joint" joint2="right_outer_knuckle_joint" polycoef="0 1 0 0 0" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+    </equality>
     <sensor>
         <force name="force_ee" site="ft_frame"/>
         <torque name="torque_ee" site="ft_frame"/>
