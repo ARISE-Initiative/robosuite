@@ -156,7 +156,8 @@ def set_goal_orientation(delta, current_orientation, orientation_limit=None, set
     Args:
         delta (np.array): Desired relative change in orientation, in axis-angle form [ax, ay, az]
         current_orientation (np.array): Current orientation, in rotation matrix form
-        orientation_limit (None or np.array): 2d array defining the (min, max) limits of permissible orientation goal commands
+        orientation_limit (None or np.array): Lower and upper bounds on fixed-axis XYZ Euler angles in radians.
+            A lower bound greater than the upper bound denotes an interval crossing the -pi / pi boundary.
         set_ori (None or np.array): If set, will ignore @delta and set the goal orientation to this value
 
     Returns:
@@ -186,51 +187,24 @@ def set_goal_orientation(delta, current_orientation, orientation_limit=None, set
         # Convert to euler angles for clipping
         euler = trans.mat2euler(goal_orientation)
 
-        # Clip euler angles according to specified limits
         limited = False
-        for idx in range(3):
-            if orientation_limit[0][idx] < orientation_limit[1][idx]:  # Normal angle sector meaning
-                if orientation_limit[0][idx] < euler[idx] < orientation_limit[1][idx]:
-                    continue
-                else:
-                    limited = True
-                    dist_to_lower = euler[idx] - orientation_limit[0][idx]
-                    if dist_to_lower > np.pi:
-                        dist_to_lower -= 2 * np.pi
-                    elif dist_to_lower < -np.pi:
-                        dist_to_lower += 2 * np.pi
+        for idx, angle in enumerate(euler):
+            lower, upper = orientation_limit[:, idx]
+            # A reversed interval crosses the -pi / pi boundary.
+            if lower < upper:
+                inside = lower <= angle <= upper
+            else:
+                inside = angle >= lower or angle <= upper
+            if inside:
+                continue
 
-                    dist_to_higher = euler[idx] - orientation_limit[1][idx]
-                    if dist_to_lower > np.pi:
-                        dist_to_higher -= 2 * np.pi
-                    elif dist_to_lower < -np.pi:
-                        dist_to_higher += 2 * np.pi
+            # Compare unsigned distances along the shortest arc to each endpoint.
+            distances = np.abs((orientation_limit[:, idx] - angle + np.pi) % (2 * np.pi) - np.pi)
+            euler[idx] = orientation_limit[np.argmin(distances), idx]
+            limited = True
 
-                    if dist_to_lower < dist_to_higher:
-                        euler[idx] = orientation_limit[0][idx]
-                    else:
-                        euler[idx] = orientation_limit[1][idx]
-            else:  # Inverted angle sector meaning
-                if orientation_limit[0][idx] < euler[idx] or euler[idx] < orientation_limit[1][idx]:
-                    continue
-                else:
-                    limited = True
-                    dist_to_lower = euler[idx] - orientation_limit[0][idx]
-                    if dist_to_lower > np.pi:
-                        dist_to_lower -= 2 * np.pi
-                    elif dist_to_lower < -np.pi:
-                        dist_to_lower += 2 * np.pi
-
-                    dist_to_higher = euler[idx] - orientation_limit[1][idx]
-                    if dist_to_lower > np.pi:
-                        dist_to_higher -= 2 * np.pi
-                    elif dist_to_lower < -np.pi:
-                        dist_to_higher += 2 * np.pi
-
-                    if dist_to_lower < dist_to_higher:
-                        euler[idx] = orientation_limit[0][idx]
-                    else:
-                        euler[idx] = orientation_limit[1][idx]
         if limited:
-            goal_orientation = trans.euler2mat(np.array([euler[0], euler[1], euler[2]]))
+            # mat2euler uses fixed XYZ axes, while euler2mat uses rotating XYZ.
+            # Invert the rotation to reverse the order of composition.
+            goal_orientation = trans.euler2mat(-euler).T
     return goal_orientation
