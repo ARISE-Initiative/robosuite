@@ -19,7 +19,11 @@ from robosuite.wrappers import DomainRandomizationWrapper, VisualizationWrapper
 
 def get_camera_intrinsic_matrix(sim, camera_name, camera_height, camera_width):
     """
-    Obtains camera intrinsic matrix.
+    Obtains the perspective camera intrinsic matrix for the requested image size.
+
+    For calibrated cameras, MuJoCo stores focal lengths and principal point
+    offsets in sensor length units. Scale those using the requested width and
+    height, rather than the camera's nominal resolution.
 
     Args:
         sim (MjSim): simulator instance
@@ -30,9 +34,18 @@ def get_camera_intrinsic_matrix(sim, camera_name, camera_height, camera_width):
         K (np.array): 3x3 camera matrix
     """
     cam_id = sim.model.camera_name2id(camera_name)
-    fovy = sim.model.cam_fovy[cam_id]
-    f = 0.5 * camera_height / np.tan(fovy * np.pi / 360)
-    K = np.array([[f, 0, camera_width / 2], [0, f, camera_height / 2], [0, 0, 1]])
+    sensor_size = sim.model.cam_sensorsize[cam_id]
+    cx, cy = camera_width / 2, camera_height / 2
+    if np.all(sensor_size > 0):
+        scale = np.array([camera_width, camera_height], dtype=float) / sensor_size
+        intrinsic = sim.model.cam_intrinsic[cam_id]
+        fx, fy = intrinsic[:2] * scale
+        # MuJoCo's principal point offsets shift the frustum relative to the optical axis.
+        cx, cy = np.array([cx, cy]) - intrinsic[2:] * scale
+    else:
+        fovy = sim.model.cam_fovy[cam_id]
+        fx = fy = 0.5 * camera_height / np.tan(fovy * np.pi / 360)
+    K = np.array([[fx, 0, cx], [0, fy, cy], [0, 0, 1]])
     return K
 
 
