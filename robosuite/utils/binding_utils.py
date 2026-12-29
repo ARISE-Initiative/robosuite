@@ -932,10 +932,15 @@ class MjData(metaclass=_MjDataMeta):
         Args:
             name (str): The name of a sensor
         Returns:
-            sensordata (np.ndarray): The sensor data vector
+            float or np.ndarray: A scalar for a one-dimensional sensor, otherwise a
+                view of the sensor's current data.
         """
         sid = self.model.sensor_name2id(name)
-        return self.sensordata[sid]
+        start = self.model.sensor_adr[sid]
+        dim = self.model.sensor_dim[sid]
+        if dim == 1:
+            return self.sensordata[start]
+        return self.sensordata[start : start + dim]
 
     def get_mocap_pos(self, name):
         """

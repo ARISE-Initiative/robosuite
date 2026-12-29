@@ -744,11 +744,9 @@ class Robot(object):
             sensor_name (str): name of the sensor
 
         Returns:
-            np.array: sensor values
+            np.ndarray: A one-dimensional copy of the current sensor values.
         """
-        sensor_idx = np.sum(self.sim.model.sensor_dim[: self.sim.model.sensor_name2id(sensor_name)])
-        sensor_dim = self.sim.model.sensor_dim[self.sim.model.sensor_name2id(sensor_name)]
-        return np.array(self.sim.data.sensordata[sensor_idx : sensor_idx + sensor_dim])
+        return np.array(self.sim.data.get_sensor(sensor_name), ndmin=1)
 
     def visualize(self, vis_settings):
         """
