@@ -525,21 +525,27 @@ class OperationalSpaceController(Controller):
             goal_update_mode (str): set mode for updating controller goals,
                 either "achieved" (achieved position) or "desired" (desired goal).
         """
-        self.goal_ori = np.array(self.ref_ori_mat)
-        self.goal_pos = np.array(self.ref_pos)
+        # goals are stored in the input reference frame (the origin is unknown before the first update_origin call)
+        if self.input_ref_frame == "base" and self.origin_pos is not None:
+            self.goal_pos = self.world_to_origin_frame(self.ref_pos)
+            self.goal_ori = self.goal_origin_to_eef_pose()[:3, :3]
+        else:
+            self.goal_ori = np.array(self.ref_ori_mat)
+            self.goal_pos = np.array(self.ref_pos)
 
         assert goal_update_mode in ["achieved", "desired"]
         self._goal_update_mode = goal_update_mode
 
         # Also reset interpolators if required
 
+        # the interpolators are used in the world frame by run_controller
         if self.interpolator_pos is not None:
-            self.interpolator_pos.set_goal(self.goal_pos)
+            self.interpolator_pos.set_goal(np.array(self.ref_pos))
 
         if self.interpolator_ori is not None:
             self.ori_ref = np.array(self.ref_ori_mat)  # reference is the current orientation at start
             self.interpolator_ori.set_goal(
-                orientation_error(self.goal_ori, self.ori_ref)
+                orientation_error(self.ref_ori_mat, self.ori_ref)
             )  # goal is the total orientation error
             self.relative_ori = np.zeros(3)  # relative orientation always starts at 0
 
