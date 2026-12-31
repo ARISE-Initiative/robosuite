@@ -53,5 +53,10 @@ class XArm7(ManipulatorModel):
         return 0.5
 
     @property
+    def stops_at_joint_limits(self):
+        # https://docs.ufactory.cc/user_manual/ufactoryStudio/12.error_handling.html (C23)
+        return True
+
+    @property
     def arm_type(self):
         return "single"

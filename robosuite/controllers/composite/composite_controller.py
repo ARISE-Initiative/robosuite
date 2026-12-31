@@ -50,6 +50,12 @@ class CompositeController:
 
         self._applied_action_dict = {}
 
+        # For arms that stop when they pass a joint limit: the limits, the joint positions at which an arm stopped, and
+        # those it had in the last simulation step
+        self._joint_limits = {}
+        self.stopped_qpos = {}
+        self._last_qpos = {}
+
     def load_controller_config(
         self, part_controller_config, composite_controller_specific_config: Optional[Dict] = None
     ):
@@ -68,6 +74,10 @@ class CompositeController:
         self._init_controllers()
         self._validate_composite_controller_specific_config()
         self.setup_action_split_idx()
+
+        if self.robot_model.stops_at_joint_limits:
+            for arm in self.arms:
+                self._joint_limits[arm] = self.sim.model.jnt_range[self.part_controllers[arm].joint_index].tolist()
 
     def _init_controllers(self):
         for part_name in self.part_controller_config.keys():
@@ -111,9 +121,47 @@ class CompositeController:
         self._applied_action_dict.clear()
         for part_name, controller in self.part_controllers.items():
             if enabled_parts.get(part_name, False):
-                self._applied_action_dict[part_name] = controller.run_controller()
+                torques = self._stop_at_joint_limits(part_name, controller) if part_name in self._joint_limits else None
+                self._applied_action_dict[part_name] = controller.run_controller() if torques is None else torques
 
         return self._applied_action_dict
+
+    def _stop_at_joint_limits(self, arm, controller):
+        """
+        Once a joint of @arm has passed its position limit, the arm is held where it was at that moment, and
+        @controller does not run. Lasts until the controllers are loaded again (i.e.: until the next reset), or
+        until a simulation state is set (e.g.: with sim.set_state).
+
+        Args:
+            arm (str): Name of the arm
+            controller (Controller): Controller of this arm
+
+        Returns:
+            None or np.array: Torques that hold the arm, None if it is not stopped
+        """
+        controller.update()
+        if arm in self.stopped_qpos:
+            # joints that are not where their velocities take them in one step were moved by setting a state
+            dt = controller.model_timestep
+            joints = zip(controller.joint_pos.tolist(), self._last_qpos[arm], controller.joint_vel.tolist())
+            if any(abs(pos - last - dt * vel) > 1e-4 for pos, last, vel in joints):
+                del self.stopped_qpos[arm]
+        if arm not in self.stopped_qpos:
+            # runs at every simulation step: for a few joints, floats are about 3 times faster than numpy here
+            joints = zip(controller.joint_names, controller.joint_pos.tolist(), self._joint_limits[arm])
+            passed = [name for name, pos, (low, high) in joints if pos < low or pos > high]
+            if not passed:
+                return None
+            self.stopped_qpos[arm] = controller.joint_pos
+            ROBOSUITE_DEFAULT_LOGGER.warning(
+                f"{passed[0]} passed its position limit: "
+                f"like the real robot, the {arm} arm stops and ignores actions until a reset or until a state is set."
+            )
+        self._last_qpos[arm] = controller.joint_pos.tolist()
+        # critically damped, 50 rad/s
+        acc = 2500.0 * (self.stopped_qpos[arm] - controller.joint_pos) - 100.0 * controller.joint_vel
+        controller.new_update = True  # as at the end of run_controller
+        return controller.mass_matrix @ acc + controller.torque_compensation
 
     def get_control_dim(self, part_name):
         if part_name not in self.part_controllers:
