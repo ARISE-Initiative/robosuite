@@ -149,6 +149,9 @@ class Task(MujocoWorldBase):
         ]
         models.extend(top_level_bodies)
 
+        # A saved model (e.g. of a recorded demonstration) can lack geoms that were added to a robot or object since
+        sim_geoms = set(sim.model.geom_names)
+
         # Parse all mujoco models from robots and objects
         for model in models:
             if isinstance(model, str):
@@ -162,8 +165,9 @@ class Task(MujocoWorldBase):
                 # Grab model class name and visual IDs
                 cls = str(type(model)).split("'")[1].split(".")[-1]
                 inst = model.name
+                geoms = [geom for geom in model.visual_geoms + model.contact_geoms if geom in sim_geoms]
                 id_groups = [
-                    get_ids(sim=sim, elements=model.visual_geoms + model.contact_geoms, element_type="geom"),
+                    get_ids(sim=sim, elements=geoms, element_type="geom"),
                     get_ids(sim=sim, elements=model.sites, element_type="site"),
                 ]
             group_types = ("geom", "site")
