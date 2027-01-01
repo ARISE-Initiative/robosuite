@@ -50,5 +50,10 @@ class IIWA(ManipulatorModel):
         return 0.5
 
     @property
+    def stops_at_joint_limits(self):
+        # https://github.com/machines-in-motion/machines-in-motion.github.io/wiki/Troubleshooting
+        return True
+
+    @property
     def arm_type(self):
         return "single"

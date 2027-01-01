@@ -221,6 +221,17 @@ class ManipulatorModel(RobotModel):
         return {}
 
     @property
+    def stops_at_joint_limits(self) -> bool:
+        """
+        Whether the real arm stops with an error, until a user clears it, when a joint passes its position limit. Only
+        set this for arms that are known to do so and whose joint ranges in the xml are the limits of the real arm.
+
+        Returns:
+            bool: (Default is False)
+        """
+        return False
+
+    @property
     def arm_type(self) -> str:
         """
         Type of robot arm. Should be either "bimanual" or "single" (or something else if it gets added in the future)

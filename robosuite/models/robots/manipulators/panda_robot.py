@@ -53,5 +53,10 @@ class Panda(ManipulatorModel):
         return 0.5
 
     @property
+    def stops_at_joint_limits(self):
+        # https://frankarobotics.github.io/docs/robot_specifications.html
+        return True
+
+    @property
     def arm_type(self):
         return "single"
