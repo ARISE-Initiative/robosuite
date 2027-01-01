@@ -27,12 +27,12 @@ class PandaGripperBase(GripperModel):
 
     @property
     def _important_geoms(self):
-        return {
-            "left_finger": ["finger1_collision", "finger1_pad_collision"],
-            "right_finger": ["finger2_collision", "finger2_pad_collision"],
-            "left_fingerpad": ["finger1_pad_collision"],
-            "right_fingerpad": ["finger2_pad_collision"],
-        }
+        geoms = {}
+        for side, finger in (("left", "finger1"), ("right", "finger2")):
+            pads = [f"{finger}_{part}_collision" for part in ("pad", "pad2", "pad3", "pad4")]
+            geoms[f"{side}_finger"] = [f"{finger}{part}_collision" for part in ("", "_slide", "_bend", "_end")] + pads
+            geoms[f"{side}_fingerpad"] = pads
+        return geoms
 
 
 class PandaGripper(PandaGripperBase):
